@@ -1,0 +1,45 @@
+/* 设计衣橱 · 独立版补充样式（设置面板与独立化适配） */
+
+.aw-settings {
+  width: min(560px, 92vw);
+  max-height: 88vh;
+  overflow: auto;
+  border-radius: var(--border-radius-lg, 12px);
+  border: 0.5px solid var(--color-border-tertiary, rgba(128,128,128,.3));
+  background: var(--color-background-primary, #fff);
+  color: var(--color-text-primary, #222);
+  padding: 0;
+}
+.aw-settings::backdrop { background: rgba(0, 0, 0, .45); }
+.aw-set-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 0.5px solid var(--color-border-tertiary, rgba(128,128,128,.3));
+}
+.aw-set-head b { display: block; font-size: 15px; font-weight: 500; }
+.aw-set-head small { display: block; font-size: 12px; opacity: .7; margin-top: 2px; }
+.aw-set-body { padding: 16px 20px 20px; }
+.aw-set-body .dw-field { margin-bottom: 14px; }
+.aw-set-body .dw-field label { display: block; font-size: 13px; margin-bottom: 6px; }
+.aw-set-body .dw-field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 0.5px solid var(--color-border-secondary, rgba(128,128,128,.45));
+  border-radius: 8px;
+  background: var(--color-background-secondary, rgba(128,128,128,.06));
+  color: inherit;
+  font-size: 13px;
+}
+.aw-set-body .dw-field small { display: block; font-size: 11px; opacity: .65; margin-top: 4px; }
+.aw-set-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+.aw-set-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+.aw-set-actions #aw-status { font-size: 12px; }
+.aw-set-note { font-size: 11px; opacity: .6; line-height: 1.6; margin: 16px 0 0; }
+
+@media (max-width: 520px) {
+  .aw-set-grid { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,20 @@
+# 本地配置与密钥（绝不提交）
+*.local
+.env
+.env.*
+config.local.*
+*.key
+
+# 浏览器/系统杂项
+.DS_Store
+Thumbs.db
+*.log
+
+# 编辑器
+.vscode/
+.idea/
+
+# 临时文件
+tmp/
+temp/
+.tmp-*

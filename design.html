@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark light">
+<title>设计衣橱 · 独立开源版</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="design.css">
+<link rel="stylesheet" href="standalone.css">
+</head>
+<body>
+<div class="dw-app" id="dw-app">
+  <!-- 顶栏 -->
+  <header class="dw-top">
+    <button class="dw-back" id="dw-back" title="API 设置" aria-label="API 设置">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="dw-brand">
+      <span class="dw-brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><path d="M16 4l10 6v12l-10 6-10-6V10z"/><path d="M6 10l10 6 10-6M16 16v12"/></svg>
+      </span>
+      <div><b>设计衣橱</b><small>把灵感穿成一套设计</small></div>
+    </div>
+    <span class="dw-top-divider" aria-hidden="true"></span>
+    <div class="dw-top-context"><span>独立版</span><i>/</i><b>设计工坊</b></div>
+    <div class="dw-top-spacer"></div>
+    <button class="dw-btn dw-skin" id="dw-skin" type="button" aria-pressed="true" title="让配色、字体与圆角跟随当前搭配">
+      <span class="dw-skin-dot" aria-hidden="true"></span><span>界面跟随搭配</span>
+    </button>
+    <button class="dw-btn" id="dw-packs" type="button">设计包</button>
+    <button class="dw-btn" id="dw-collage" type="button">灵感拼贴</button>
+    <button class="dw-btn dw-theme-btn" id="dw-theme" title="切换深浅主题">
+      <span id="dw-theme-icon" aria-hidden="true">☾</span><span class="dw-theme-text">深色</span>
+    </button>
+    <button class="dw-btn" id="dw-save" title="把当前搭配存进我的衣柜">＋ 收藏搭配</button>
+    <button class="dw-btn dw-my-btn" id="dw-my">我的搭配 <span id="dw-my-count">0</span></button>
+  </header>
+
+  <div class="dw-body">
+    <!-- 左：衣柜分类 + 选项 -->
+    <aside class="dw-wardrobe">
+      <div class="dw-panel-head">
+        <div><b>单品柜</b><small>选一件，穿上一个设计元素</small></div>
+        <span class="dw-count-pill" id="dw-cat-total">10 类</span>
+      </div>
+      <div class="dw-field dw-context dw-type-field">
+        <label for="dw-type">设计类型</label>
+        <select id="dw-type"><option value="ui">UI 设计</option><option value="graphic">平面设计</option><option value="character">人物设计</option></select>
+      </div>
+      <div class="dw-context dw-gallery-context"><button class="dw-btn" id="dw-gallery-open" type="button" hidden>从图库选择参考</button></div>
+      <div class="dw-cats" id="dw-cats"></div>
+      <div class="dw-search-row">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input id="dw-search" aria-label="搜索当前分类" type="text" placeholder="搜索当前分类…" autocomplete="off">
+      </div>
+      <div class="dw-hint" id="dw-hint"></div>
+      <details class="dw-context dw-add-skill">
+        <summary><span>＋</span> 添加自定义单品</summary>
+        <form id="dw-add" class="dw-field">
+          <label for="dw-skill-name">名称</label><input id="dw-skill-name" required maxlength="60" placeholder="例如：温暖编辑风">
+          <label for="dw-skill-detail">设计说明</label><textarea id="dw-skill-detail" required maxlength="1000" rows="3" placeholder="描述色彩、字体、构图或使用场景…"></textarea>
+          <button class="dw-btn" type="submit">加入衣橱</button>
+        </form>
+      </details>
+      <div class="dw-options" id="dw-options"></div>
+      <div class="dw-wardrobe-foot"><span class="dw-status-dot"></span>本地设计技能库 · 自由搭配</div>
+    </aside>
+
+    <!-- 中：穿搭预览 -->
+    <main class="dw-stage">
+      <span class="dw-stage-watermark" aria-hidden="true">01</span>
+      <div class="dw-stage-head">
+        <div class="dw-stage-title">
+          <span class="dw-stage-eyebrow">LOOKBOOK / 01</span>
+          <div><b>试衣镜</b><small id="dw-outfit-name">未命名搭配</small></div>
+        </div>
+        <div class="dw-stage-tools">
+          <div class="dw-completeness" title="已选择的设计元素">
+            <span id="dw-outfit-count">0 / 6</span>
+            <div><i id="dw-outfit-progress"></i></div>
+          </div>
+          <button class="dw-btn sm" id="dw-random">随机搭配</button>
+          <button class="dw-btn sm" id="dw-clear">清空</button>
+        </div>
+      </div>
+      <div class="dw-slots" id="dw-slots"></div>
+      <details class="dw-fusion" id="dw-fusion">
+        <summary><span>风格融合</span><small id="dw-fusion-count"></small></summary>
+        <div class="dw-fusion-body">
+          <div class="dw-fusion-add">
+            <select id="dw-fusion-style" aria-label="选择要融合的画风"></select>
+            <button id="dw-fusion-add" class="dw-btn" type="button">加入画风</button>
+          </div>
+          <div id="dw-fusion-weights"></div>
+          <small id="dw-fusion-status">至少加入两种画风。比例用于生成指令。</small>
+        </div>
+      </details>
+      <div class="dw-preview-wrap">
+        <div class="dw-preview-toolbar">
+          <div class="dw-preview-label"><span class="dw-live-dot" aria-hidden="true"></span><b>实时样稿</b><small id="dw-preview-note">本地预览</small></div>
+          <div class="dw-preview-actions">
+            <div class="dw-segment" id="dw-viewport" role="group" aria-label="预览尺寸">
+              <button type="button" data-view="desktop" class="active">桌面</button>
+              <button type="button" data-view="mobile">手机</button>
+            </div>
+            <button class="dw-btn sm active" id="dw-grid" type="button" aria-pressed="true">网格</button>
+          </div>
+        </div>
+        <div class="dw-artboard" id="dw-artboard">
+          <div class="dw-artboard-sticker" id="dw-artboard-sticker" aria-hidden="true">LOOK 01</div>
+          <div class="dw-browser-bar"><i></i><i></i><i></i><span>design-preview.local</span></div>
+          <div class="dw-preview" id="dw-preview"></div>
+        </div>
+        <div class="dw-preview-badges" id="dw-preview-badges"></div>
+        <div class="dw-dna" id="dw-dna"></div>
+      </div>
+    </main>
+
+    <!-- 右：prompt + 出图 -->
+    <aside class="dw-output">
+      <div class="dw-out-head">
+        <div><span class="dw-step">02</span><b>生成效果</b></div>
+        <small>调用工作台已配置的模型</small>
+      </div>
+      <div class="dw-field">
+        <label for="dw-medium">生成类型</label>
+        <select id="dw-medium"><option value="image">图像</option><option value="text">文字方案</option><option value="video">视频</option><option value="audio">音频</option></select>
+      </div>
+      <div class="dw-field">
+        <label for="dw-model">模型</label>
+        <select id="dw-model"></select>
+      </div>
+      <div class="dw-field">
+        <label for="dw-subject">设计主题</label>
+        <select id="dw-subject"></select>
+      </div>
+      <div class="dw-field">
+        <label for="dw-extra">补充要求 <span class="dw-opt">可选</span></label>
+        <textarea id="dw-extra" rows="2" placeholder="例如：使用场景、目标受众、画面或声音要求…"></textarea>
+      </div>
+      <div class="dw-field dw-prompt-field">
+        <div class="dw-prompt-head"><label id="dw-prompt-label" for="dw-prompt">提示词</label><button class="dw-link" id="dw-reverse-prompt" type="button" title="从图片反推英文提示词：六维构图拆解">✦ 反推</button><button class="dw-link" id="dw-regen-prompt" type="button">重置</button></div>
+        <textarea id="dw-prompt" rows="7" spellcheck="false"></textarea>
+        <div class="dw-prompt-foot"><span id="dw-prompt-len">0 字</span><span>可直接修改</span></div>
+      </div>
+      <div class="dw-field" id="dw-reference-input" hidden>
+        <label for="dw-reference-choice">参考图</label>
+        <div id="dw-reference-toggles" role="group" aria-label="选择要发送的参考图"></div>
+        <select id="dw-reference-choice" hidden></select>
+        <small id="dw-reference-summary" role="status"></small>
+      </div>
+      <small class="dw-billing" id="dw-billing">使用工作台已配置的模型，生成可能产生费用</small>
+      <button class="dw-primary" id="dw-generate">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg>
+        <span>生成效果图</span>
+      </button>
+      <div class="dw-progress" id="dw-progress" role="status" hidden>
+        <div class="dw-bar"><div class="dw-bar-fill" id="dw-bar-fill"></div></div>
+        <div class="dw-progress-text" id="dw-progress-text">准备中…</div>
+      </div>
+      <div class="dw-result" id="dw-result" hidden>
+        <div class="dw-result-head"><b id="dw-result-title">生成结果</b><button class="dw-link" id="dw-open-result">打开文件</button></div>
+        <div class="dw-result-img" id="dw-result-img"></div>
+        <div class="dw-result-foot" id="dw-result-foot"></div>
+      </div>
+      <div class="dw-error" id="dw-pack-conflict" role="status" hidden></div>
+      <div class="dw-error" id="dw-error" role="alert" hidden></div>
+    </aside>
+  </div>
+</div>
+
+<!-- 我的衣柜抽屉 -->
+<div class="dw-drawer" id="dw-drawer" hidden>
+  <div class="dw-drawer-mask" id="dw-drawer-mask"></div>
+  <div class="dw-drawer-panel">
+    <div class="dw-drawer-head"><div><b>我的搭配</b><small>收藏的造型，随时一键穿上</small></div><button class="dw-btn sm" id="dw-drawer-close">关闭</button></div>
+    <div class="dw-drawer-body" id="dw-drawer-body"></div>
+  </div>
+</div>
+
+<dialog id="dw-pack-dialog" class="dw-save-dialog dw-pack-dialog">
+  <div class="dw-field">
+    <strong>设计包</strong>
+    <label for="dw-pack-url">公开 GitHub 文件链接</label>
+    <input id="dw-pack-url" type="url" placeholder="design-pack.json 或含结构化清单的 SKILL.md">
+    <button type="button" class="dw-btn" id="dw-pack-fetch">读取并预览</button>
+    <label for="dw-pack-file">本地设计包</label>
+    <input id="dw-pack-file" type="file" accept=".json,.md">
+    <details>
+      <summary>设计包格式示例</summary>
+      <pre>{
+  "id": "poster-colors",
+  "name": "海报配色",
+  "items": [{
+    "id": "ink",
+    "category": "palettes",
+    "name": "深墨色",
+    "detail": "用深墨色背景突出标题",
+    "tokens": { "background": "#121820" },
+    "constraints": [{ "key": "background", "value": "dark" }]
+  }],
+  "presets": [{ "name": "深色海报", "type": "graphic", "items": ["ink"] }]
+}</pre>
+      <small>SKILL.md 可包含一段 JSON 或 design-pack 代码块。分类使用 styles、palettes、fonts、layouts、motions、icons、portraits、poses、actions、clothes。</small>
+    </details>
+    <div id="dw-pack-message" role="status"></div>
+    <div id="dw-pack-preview"></div>
+    <button type="button" class="dw-btn" id="dw-pack-install" disabled>导入并启用</button>
+    <div id="dw-pack-list"></div>
+    <button type="button" class="dw-btn" id="dw-pack-close">关闭</button>
+  </div>
+</dialog>
+
+<dialog id="dw-save-dialog" class="dw-save-dialog">
+  <form id="dw-save-form" class="dw-field">
+    <label for="dw-save-name">搭配名称</label>
+    <input id="dw-save-name" required maxlength="120" autofocus placeholder="给这套搭配起个名字">
+    <div><button type="button" class="dw-btn" id="dw-save-cancel">取消</button>
+      <button type="submit" class="dw-btn">收藏</button></div>
+  </form>
+</dialog>
+<dialog id="dw-gallery" class="dw-gallery">
+  <header><b>人物参考图库</b><button class="dw-btn" type="button" id="dw-gallery-close">关闭</button></header>
+  <div class="dw-gallery-filters">
+    <input id="dw-gallery-source" type="hidden" value="online">
+    <label>类别 <select id="dw-gallery-kind"><option value="poses">姿势</option><option value="clothes">服装</option><option value="portraits">人像</option></select></label>
+    <input id="dw-gallery-search" type="search" aria-label="搜索图库" placeholder="搜索名称、分类或编号">
+  </div>
+  <p class="dw-gallery-note">图片来自公开图库，版权归原作者所有 · 仅供个人学习与合法创作参考 · 已过滤敏感标记条目</p>
+  <p id="dw-gallery-status" role="status"></p>
+  <div class="dw-gallery-grid" id="dw-gallery-grid"></div>
+  <button class="dw-btn" type="button" id="dw-gallery-more" hidden>显示更多</button>
+</dialog>
+<script src="design-data.js"></script>
+<script src="design-packs.js"></script>
+<script src="design-gallery-online.js"></script>
+<script src="design-gallery.js"></script>
+<script src="api-client.js"></script>
+<script src="design.js"></script>
+<script src="settings-ui.js"></script>
+</body>
+</html>
